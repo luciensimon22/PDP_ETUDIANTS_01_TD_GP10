@@ -2,42 +2,46 @@
 #include <Adafruit_Sensor.h>
 #include <DHT.h>
 
-
 #define CAPTEUR 33
 #define LED 26
+#define DHTTYPE DHT11
+#define uS_TO_S_FACTOR 1000000  
+#define DEEP_SLEEP  5        
 
-// Configuration du DHT
-#define DHTTYPE DHT11 
 DHT dht(CAPTEUR, DHTTYPE);
 
 void setup() {
-  Serial.begin(9600); 
-  
-  pinMode(LED, OUTPUT);
-  
+  Serial.begin(9600);
+
+  delay(1000); 
+
   dht.begin();
-  
-  Serial.println("Démarrage du test DHT11 !");
-}
+  pinMode(LED, OUTPUT);
+  digitalWrite(LED, HIGH);
+  delay(2000); 
 
-void loop() {
-  delay(5000);
-
-  // Lecture de l'humidité et de la température
   float h = dht.readHumidity();
   float t = dht.readTemperature();
 
-  // Vérification si la lecture a échoué
   if (isnan(h) || isnan(t)) {
-    Serial.println("Echec de lecture du capteur DHT !");
-    return;
+    Serial.println("Echec lecture DHT !");
+  } else {
+    Serial.print("Mesure avant dodo -> Humidite: ");
+    Serial.print(h);
+    Serial.print(" %\t Temperature: ");
+    Serial.print(t);
+    Serial.println(" *C");
   }
 
-  // Affichage formaté dans le moniteur série
-  Serial.print("Humidité: ");
-  Serial.print(h);
-  Serial.print(" %\t");
-  Serial.print("Température: ");
-  Serial.print(t);
-  Serial.println(" *C");
+  digitalWrite(LED, LOW);
+
+  esp_sleep_enable_timer_wakeup(DEEP_SLEEP * uS_TO_S_FACTOR);
+  
+  Serial.println("Démarrage du Deep Sleep pour 5 secondes...");
+  Serial.flush();
+
+  esp_deep_sleep_start();
+}
+
+void loop() {
 }
